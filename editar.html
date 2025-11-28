@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Squadron GYM</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #000;
+            color: #FFD600;
+        }
+        .btn-primary {
+            background-color: #FFD600;
+            color: #000;
+            border: none;
+        }
+        .btn-secondary {
+            background-color: #222;
+            color: #FFD600;
+            border: none;
+        }
+        .form-label, .form-control {
+            color: #FFD600;
+            background-color: #222;
+            border-color: #FFD600;
+        }
+        .form-control:focus {
+            background-color: #333;
+            color: #FFD600;
+            border-color: #FFD600;
+        }
+        .alert {
+            background-color: #FFD600;
+            color: #000;
+            border: none;
+        }
+    </style>
+</head>
+<body class="container py-4">
+    <h1 class="mb-4">Squadron GYM</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    <form method="post" class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Nombre</label>
+            <input type="text" name="nombre" class="form-control" required value="{{ usuario[1] }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Apellido</label>
+            <input type="text" name="apellido" class="form-control" required value="{{ usuario[2] }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Teléfono</label>
+            <input type="text" name="telefono" class="form-control" required value="{{ usuario[3] }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">DNI</label>
+            <input type="text" name="dni" class="form-control" required value="{{ usuario[4] }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Fecha de vencimiento</label>
+            <input type="text" name="fecha_vencimiento" class="form-control" required value="{{ usuario[5] }}">
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</body>
+</html>

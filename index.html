@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Squadron GYM</title>
+    <!-- Bootstrap y DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+      body {
+        background: #000;
+        color: #ffc107;
+      }
+      .table {
+        background-color: #000 !important;
+      }
+      .table thead th {
+        background-color: #000 !important;
+        color: #ffc107 !important;
+        border-color: #ffc107 !important;
+      }
+      .table tbody tr td {
+        background-color: #000 !important;
+        color: #ffc107 !important;
+      }
+      .dataTables_wrapper {
+        background-color: #000 !important;
+      }
+      h1, h2, h3, h4, h5, h6 { color: #ffc107 !important; }
+      label, p, span, th, td { color: #ffc107 !important; }
+      .text-dark { color: #ffc107 !important; }
+      .form-label { color: #ffc107 !important; }
+      .dataTables_info { color: #ffc107 !important; }
+      .dataTables_length label { color: #ffc107 !important; }
+      .dataTables_filter label { color: #ffc107 !important; }
+      .page-link { color: #ffc107 !important; }
+      select { 
+        color: #ffc107 !important;
+        background-color: #000 !important;
+      }
+      .table-striped > tbody > tr:nth-of-type(odd) td {
+        background-color: #181818 !important;
+      }
+      .dataTables_wrapper .dataTables_length,
+      .dataTables_wrapper .dataTables_filter,
+      .dataTables_wrapper .dataTables_info,
+      .dataTables_wrapper .dataTables_processing,
+      .dataTables_wrapper .dataTables_paginate {
+        color: #ffc107 !important;
+        background-color: #000 !important;
+      }
+      .dataTables_wrapper .dataTables_paginate .paginate_button {
+        background-color: #000 !important;
+        border: 1px solid #ffc107 !important;
+      }
+      .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+        background-color: #ffc107 !important;
+        color: #000 !important;
+      }
+      .btn-warning {
+        background-color: #ffc107;
+        color: #212529;
+        border: none;
+      }
+      .btn-secondary {
+        background-color: #212529;
+        color: #ffc107;
+        border: none;
+      }
+      .btn-close {
+        filter: invert(70%) sepia(100%) saturate(1000%) hue-rotate(0deg);
+      }
+      .form-control {
+        background-color: #181818;
+        color: #ffc107;
+        border: 1px solid #ffc107;
+      }
+      .form-control:focus {
+        background-color: #181818;
+        color: #ffc107;
+        border: 1.5px solid #ffc107;
+        box-shadow: none;
+      }
+      .modal-content {
+        background-color: #000;
+        color: #ffc107;
+        border: 2px solid #ffc107;
+      }
+      .modal-header, .modal-footer {
+        border-color: #ffc107;
+      }
+      .modal-title {
+        color: #ffc107;
+        font-weight: bold;
+      }
+      .dataTables_info,
+      .dataTables_paginate,
+      .dataTables_length {
+        display: none !important;
+      }
+      /* Resaltado de filas */
+      tr.vencido td {
+        background-color: #6c0000 !important;
+        color: #fff !important;
+      }
+      tr.proximo td {
+        background-color: #fff3cd !important;
+        color: #ffc107 !important;
+      }
+    </style>
+</head>
+<body class="bg-dark">
+
+    <div class="container mt-4">
+        <div class="text-center mb-4">
+            <img src="{{ url_for('static', filename='logo.png.jpg') }}" alt="Logo" style="max-height: 100px; margin-bottom: 15px;">
+            <h1 style="color:#ffc107; font-weight:bold; margin-top: 10px;">Squadron GYM</h1>
+        </div>
+        
+        <!-- Enlaces a registro y pagos -->
+        <div class="mb-4 text-end">
+            <button id="btnRegistro" type="button" class="btn btn-warning me-2" role="link" aria-label="Registrar nuevo usuario" data-url="{{ url_for('registro') }}">Registrar Nuevo Usuario</button>
+        </div>
+
+        <!-- Tabla de usuarios -->
+        <table id="usuariosTable" class="table table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>Teléfono</th>
+                    <th>DNI</th>
+                    <th>Fecha Vencimiento</th>
+                    <th>Tiempo restante</th>
+                    <th>Último método de pago</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if usuarios_estado|length == 0 %}
+                <tr>
+                    <td colspan="9" class="text-center">No hay usuarios registrados</td>
+                </tr>
+                {% else %}
+                    {% for u in usuarios_estado %}
+                    <tr class="{{ u.estado if u.estado in ['vencido','proximo'] else '' }}" data-nombrecompleto="{{ u.datos.nombre }} {{ u.datos.apellido }}">
+                        <td>{{ u.datos.id }}</td>
+                        <td>{{ u.datos.nombre }}</td>
+                        <td>{{ u.datos.apellido }}</td>
+                        <td>{{ u.datos.telefono }}</td>
+                        <td>{{ u.datos.dni }}</td>
+                        <td>{{ u.datos.fecha_vencimiento }}</td>
+                        <td class="countdown" data-fecha="{{ u.datos.fecha_vencimiento }}">--:--:--</td>
+                        <td>
+                          {% if u.datos.ultimo_metodo_pago %}
+                            {{ u.datos.ultimo_metodo_pago|capitalize }}
+                          {% else %}
+                            -
+                          {% endif %}
+                        </td>
+                        <td>
+                            <!-- Botón para abrir el modal de edición -->
+                            <button 
+                                class="btn btn-warning btn-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#editarModal"
+                                data-id="{{ u.datos.id }}"
+                                data-nombre="{{ u.datos.nombre }}"
+                                data-apellido="{{ u.datos.apellido }}"
+                                data-telefono="{{ u.datos.telefono }}"
+                                data-dni="{{ u.datos.dni }}"
+                                data-fecha="{{ u.datos.fecha_vencimiento }}"
+                            >
+                                Editar
+                            </button>
+                            <form action="{{ url_for('borrar', usuario_id=u.datos.id) }}" method="post" onsubmit="return confirm('¿Borrar usuario?');" style="display:inline">
+                              <button type="submit" class="btn btn-sm btn-danger">Borrar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Registro movido a la página /registro -->
+
+    <!-- Modal de edición -->
+    <div class="modal fade" id="editarModal" tabindex="-1" aria-labelledby="editarModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <form method="POST" id="editarForm">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="editarModalLabel">Editar Usuario</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+              <input type="hidden" name="usuario_id" id="modalUsuarioId">
+              <div class="mb-2">
+                <label>Nombre</label>
+                <input type="text" name="nombre" id="modalNombre" class="form-control" required>
+              </div>
+              <div class="mb-2">
+                <label>Apellido</label>
+                <input type="text" name="apellido" id="modalApellido" class="form-control" required>
+              </div>
+              <div class="mb-2">
+                <label>Teléfono</label>
+                <input type="text" name="telefono" id="modalTelefono" class="form-control" required>
+              </div>
+              <div class="mb-2">
+                <label>DNI</label>
+                <input type="text" name="dni" id="modalDni" class="form-control" required>
+              </div>
+              <div class="mb-2">
+                <label>Fecha Vencimiento</label>
+                <input type="text" name="fecha_vencimiento" id="modalFecha" class="form-control" required>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-warning">Guardar cambios</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal de confirmación para borrar -->
+    <div class="modal fade" id="confirmarBorrarModal" tabindex="-1" aria-labelledby="confirmarBorrarModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content" style="background-color:#000; color:#ffc107;">
+          <div class="modal-header">
+            <h5 class="modal-title" id="confirmarBorrarModalLabel">Confirmar borrado</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            ¿Estás seguro de que deseas borrar este usuario?
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <a href="#" id="btnBorrarConfirmado" class="btn btn-danger">Borrar</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toasts (flash) -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:1080;">
+  {% if vencidos_detalle and vencidos_detalle|length > 0 %}
+    <div class="toast align-items-center text-bg-warning mb-2" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="6000">
+      <div class="d-flex">
+        <div class="toast-body">
+          <strong>Hay {{ vencidos_detalle|length }} membresía(s) vencida(s):</strong>
+          <ul class="mb-0 mt-2">
+            {% for v in vencidos_detalle %}
+              <li>#{{ v.id }} - {{ v.nombre }} (venció: {{ v.fecha_vencimiento }})</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+      </div>
+    </div>
+  {% endif %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="toast align-items-center text-bg-{{ category if category in ['success','danger','warning','info'] else 'secondary' }} mb-2" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="4000">
+        <div class="d-flex">
+          <div class="toast-body">
+            {{ message }}
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+        </div>
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<!-- Mover la inicialización de toasts a después de cargar Bootstrap (ver más abajo) -->
+
+    <!-- Scripts de Bootstrap y DataTables -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Botón de registro: navegación sin inline JS
+            $('#btnRegistro').on('click', function(){
+                var url = $(this).data('url');
+                window.location.href = url;
+            });
+            // Mostrar todos los toasts al cargar (Bootstrap ya está disponible aquí)
+            document.querySelectorAll('.toast').forEach(function(t){ new bootstrap.Toast(t).show(); });
+            // Inicializar DataTable
+            $('#usuariosTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json',
+                    search: 'Buscar:',
+                    zeroRecords: 'No se encontraron registros',
+                    info: 'Mostrando _START_ a _END_ de _TOTAL_ registros',
+                    infoEmpty: 'Mostrando 0 a 0 de 0 registros',
+                    infoFiltered: '(filtrado de un total de _MAX_ registros)',
+                    lengthMenu: 'Mostrar _MENU_ registros por página',
+                    paginate: {
+                        first: 'Primero',
+                        last: 'Último',
+                        next: 'Siguiente',
+                        previous: 'Anterior'
+                    }
+                },
+                order: [[0, 'asc']],
+                pageLength: 10
+            });
+
+            // Rellenar el modal con los datos del usuario para editar
+            $('#editarModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                $('#modalUsuarioId').val(button.data('id'));
+                $('#modalNombre').val(button.data('nombre'));
+                $('#modalApellido').val(button.data('apellido'));
+                $('#modalTelefono').val(button.data('telefono'));
+                $('#modalDni').val(button.data('dni'));
+                $('#modalFecha').val(button.data('fecha'));
+                // Cambia el action del formulario para enviar al endpoint correcto
+                $('#editarForm').attr('action', '/editar/' + button.data('id'));
+            });
+
+            // Enviar el formulario de edición
+            $('#editarForm').on('submit', function(e) {
+                e.preventDefault();
+                var usuario_id = $('#modalUsuarioId').val();
+                var url = "/editar/" + usuario_id;
+                $.post(url, $(this).serialize(), function() {
+                    location.reload();
+                });
+            });
+
+            // Modal de confirmación para borrar
+            var usuarioIdABorrar = null;
+            $('#confirmarBorrarModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                usuarioIdABorrar = button.data('id');
+                $('#btnBorrarConfirmado').attr('href', '/borrar/' + usuarioIdABorrar);
+            });
+
+            // Suscripción removida del admin; disponible en página dedicada si se usa
+
+            // Countdown por fila hasta la fecha de vencimiento (DD/MM/YYYY)
+            (function initCountdowns(){
+              const rows = document.querySelectorAll('#usuariosTable tbody tr');
+              const toastsContainer = document.querySelector('.position-fixed.bottom-0.end-0.p-3');
+
+              function parseDDMMYYYY(ddmmyyyy){
+                if(!ddmmyyyy) return null;
+                const parts = ddmmyyyy.split('/');
+                if(parts.length !== 3) return null;
+                const d = parseInt(parts[0],10), m = parseInt(parts[1],10)-1, y = parseInt(parts[2],10);
+                if(isNaN(d)||isNaN(m)||isNaN(y)) return null;
+                // Considerar fin del día de vencimiento
+                return new Date(y, m, d, 23, 59, 59, 999);
+              }
+
+              function formatDuration(ms){
+                if(ms <= 0) return '00:00:00';
+                const totalSec = Math.floor(ms/1000);
+                const h = String(Math.floor(totalSec/3600)).padStart(2,'0');
+                const m = String(Math.floor((totalSec%3600)/60)).padStart(2,'0');
+                const s = String(totalSec%60).padStart(2,'0');
+                return `${h}:${m}:${s}`;
+              }
+
+              function showExpiryToast(nombre, fecha){
+                if(!toastsContainer) return;
+                const toast = document.createElement('div');
+                toast.className = 'toast align-items-center text-bg-warning mb-2';
+                toast.setAttribute('role','alert');
+                toast.setAttribute('aria-live','assertive');
+                toast.setAttribute('aria-atomic','true');
+                toast.setAttribute('data-bs-delay','6000');
+                toast.innerHTML = `
+                  <div class="d-flex">
+                    <div class="toast-body">
+                      La membresía de <strong>${nombre}</strong> caducó (venció: ${fecha || 'sin fecha'}).
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+                  </div>`;
+                toastsContainer.appendChild(toast);
+                new bootstrap.Toast(toast).show();
+              }
+
+              function maybeNotify(nombre){
+                if(!('Notification' in window)) return;
+                if(Notification.permission === 'granted'){
+                  new Notification('Membresía caducada', { body: `${nombre} tiene la membresía vencida.` });
+                } else if(Notification.permission !== 'denied'){
+                  Notification.requestPermission().then((perm)=>{
+                    if(perm === 'granted'){
+                      new Notification('Membresía caducada', { body: `${nombre} tiene la membresía vencida.` });
+                    }
+                  });
+                }
+              }
+
+              rows.forEach(function(row){
+                const cell = row.querySelector('.countdown');
+                if(!cell) return;
+                const fechaStr = cell.getAttribute('data-fecha')||'';
+                const nombre = row.getAttribute('data-nombrecompleto')||'Usuario';
+                const target = parseDDMMYYYY(fechaStr);
+                // Si no hay fecha válida, marcar vencido y avisar una sola vez
+                if(!target){
+                  cell.innerHTML = '<i class="bi bi-x-circle-fill text-danger" title="Membresía vencida"></i>';
+                  if(!row.dataset.expiredNotified){
+                    row.classList.add('vencido');
+                    showExpiryToast(nombre, fechaStr);
+                    maybeNotify(nombre);
+                    row.dataset.expiredNotified = '1';
+                  }
+                  return;
+                }
+                function tick(){
+                  const now = new Date();
+                  const diff = target - now;
+                  cell.textContent = formatDuration(diff);
+                  if(diff <= 0){
+                    if(!row.dataset.expiredNotified){
+                      row.classList.add('vencido');
+                      cell.innerHTML = '<i class="bi bi-x-circle-fill text-danger" title="Membresía vencida"></i>';
+                      showExpiryToast(nombre, fechaStr);
+                      maybeNotify(nombre);
+                      row.dataset.expiredNotified = '1';
+                    }
+                    return; // no limpiar para mantener 00:00:00
+                  }
+                  requestAnimationFrame(()=>setTimeout(tick, 500));
+                }
+                tick();
+              });
+            })();
+        });
+    </script>
+</body>
+</html>

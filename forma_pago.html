@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Pagos - Squadron GYM</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body { 
+            background:#000; 
+            color:#ffc107; 
+        }
+        .card { 
+            background:#111; 
+            border:1px solid #ffc107; 
+        }
+        .form-control { 
+            background:#181818; 
+            color:#ffc107; 
+            border:1px solid #ffc107; 
+        }
+        .form-control:focus { 
+            background:#181818; 
+            color:#ffc107; 
+            border:1.5px solid #ffc107; 
+            box-shadow:none; 
+        }
+        .btn-warning { 
+            background-color:#ffc107; 
+            color:#212529; 
+            border:none; 
+        }
+        h1, h2, h3, h4, h5, h6 { 
+            color:#ffc107 !important; 
+        }
+        label { 
+            color:#ffc107; 
+        }
+        .form-check-input:checked {
+            background-color: #ffc107;
+            border-color: #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <div class="mb-3">
+            <a href="{{ url_for('home') }}" class="btn btn-sm btn-outline-warning">← Volver al inicio</a>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                <div class="card p-4">
+                    <h2 class="text-center mb-4">Registro de Pago</h2>
+                    
+                    <form method="POST" action="{{ url_for('registrar_pago') }}">
+                        <div class="mb-3">
+                            <label class="form-label">Cliente</label>
+                            <select name="usuario_id" class="form-control" required>
+                                <option value="">Seleccione un cliente</option>
+                                {% for usuario in usuarios %}
+                                <option value="{{ usuario.id }}">{{ usuario.nombre }} {{ usuario.apellido }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Monto</label>
+                            <input type="number" name="monto" class="form-control" required step="0.01">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Fecha de Pago</label>
+                            <input type="date" name="fecha_pago" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label d-block">Método de Pago</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="metodo_pago" id="efectivo" value="efectivo" required>
+                                <label class="form-check-label" for="efectivo">Efectivo</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="metodo_pago" id="transferencia" value="transferencia" required>
+                                <label class="form-check-label" for="transferencia">Transferencia</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Comentarios (opcional)</label>
+                            <textarea name="comentarios" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-warning">Registrar Pago</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
